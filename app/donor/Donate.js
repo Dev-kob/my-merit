@@ -1,12 +1,11 @@
 'use client';
 import { useState } from 'react';
-import { sb } from '../../lib/supabase';
 import { GOAL, CHANNELS, calc, fmt, today } from '../../lib/merit';
+import { uploadSlip, insertDonation, SLIP_ACCEPT } from '../../lib/slip';
 import { Modal } from '../ui';
 import { NameFields, emptyName, saveName } from './NameFields';
 
 const STEPS = ['เลือกชื่อ', 'จำนวนเงิน', 'โอนและแนบสลิป'];
-const SLIP_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 
 // Donate wizard: 1 choose name → 2 amount → 3 transfer + slip → 4 sent (pending until staff verify the slip).
 export default function Donate({ me, bens, startBid, onClose, onSent }) {
@@ -39,17 +38,12 @@ export default function Donate({ me, bens, startBid, onClose, onSent }) {
 
   async function submit() {
     setErr('');
-    if (!file) return setErr('กรุณาแนบสลิปการโอน');
-    if (!SLIP_TYPES.includes(file.type)) return setErr('สลิปต้องเป็นรูปภาพ (JPG, PNG, WEBP) หรือ PDF');
-    if (file.size > 5 * 1024 * 1024) return setErr('ไฟล์สลิปต้องไม่เกิน 5 MB');
     if (!date || date > today()) return setErr('วันที่โอนไม่ถูกต้อง');
     setBusy(true);
-    const path = `${me.id}/${crypto.randomUUID()}.${file.name.split('.').pop().toLowerCase()}`;
-    const up = await sb.storage.from('slips').upload(path, file, { contentType: file.type });
-    if (up.error) { setBusy(false); return setErr('อัปโหลดสลิปไม่สำเร็จ: ' + up.error.message); }
-    const { error } = await sb.from('donations').insert({ beneficiary_id: bid, amount, channel, transfer_date: date, source: 'donor', slip_path: path });
+    const up = await uploadSlip(me.id, file);
+    const error = up.error || await insertDonation({ beneficiary_id: bid, amount, channel, transfer_date: date, source: 'donor', slip_path: up.path });
     setBusy(false);
-    if (error) { await sb.storage.from('slips').remove([path]); return setErr('บันทึกไม่สำเร็จ: ' + error.message); }
+    if (error) return setErr(error);
     setStep(4); onSent();
   }
 
@@ -112,7 +106,7 @@ export default function Donate({ me, bens, startBid, onClose, onSent }) {
         </div>
         <div className="form" style={{ marginTop: 14 }}><div className="row2">
           <label className="f">วันที่โอน<input type="date" value={date} max={today()} onChange={e => setDate(e.target.value)} /></label>
-          <label className="f">แนบสลิปการโอน<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e => setFile(e.target.files[0] || null)} /></label>
+          <label className="f">แนบสลิปการโอน<input type="file" accept={SLIP_ACCEPT} onChange={e => setFile(e.target.files[0] || null)} /></label>
         </div></div>
       </>}
 
