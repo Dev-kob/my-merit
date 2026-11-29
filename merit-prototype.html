@@ -1,0 +1,868 @@
+<title>บุญของฉัน</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Noto+Serif+Thai:wght@500;700&family=Sarabun:wght@400;600&display=swap">
+<style>
+/* Layout: app shell — top bar with role switch; donor = cards per merit name + donate wizard; staff/admin = tabbed workspace */
+:root{
+  --bg:#F1EFE9; --surface:#FFFFFF; --sunk:#E9E5DA; --ink:#2A2118; --muted:#6B6257; --line:#DCD5C7;
+  --accent:#B0520D; --accent-ink:#FFFFFF; --accent-soft:#F6E4D3;
+  --gold:#94721A; --gold-soft:#F2E8C8; --gold-track:#E7DFC9;
+  --ok:#2C7A4B; --ok-soft:#DDEFE3; --warn:#946010; --warn-soft:#F7E9CF; --crit:#A3372F; --crit-soft:#F5DCD9;
+  --f-display:"Noto Serif Thai", Georgia, serif;
+  --f-ui:"IBM Plex Sans Thai", system-ui, sans-serif;
+  --f-doc:"Sarabun", "IBM Plex Sans Thai", sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#16120E; --surface:#201A14; --sunk:#2A231B; --ink:#F0E8DC; --muted:#A69A8A; --line:#3A3128;
+  --accent:#E68A3E; --accent-ink:#1A120A; --accent-soft:#3A2717;
+  --gold:#D6B157; --gold-soft:#352C16; --gold-track:#3A3220;
+  --ok:#6CC18E; --ok-soft:#183324; --warn:#E0A94A; --warn-soft:#3A2B12; --crit:#EC827A; --crit-soft:#3D1D1A;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#16120E; --surface:#201A14; --sunk:#2A231B; --ink:#F0E8DC; --muted:#A69A8A; --line:#3A3128;
+  --accent:#E68A3E; --accent-ink:#1A120A; --accent-soft:#3A2717;
+  --gold:#D6B157; --gold-soft:#352C16; --gold-track:#3A3220;
+  --ok:#6CC18E; --ok-soft:#183324; --warn:#E0A94A; --warn-soft:#3A2B12; --crit:#EC827A; --crit-soft:#3D1D1A;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.6;margin:0}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;text-wrap:balance;line-height:1.35}
+h1{font-size:1.6rem}h2{font-size:1.2rem}h3{font-size:1.05rem}
+.num{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font-family:var(--f-display);font-size:1.15rem}
+.brand small{display:block;color:var(--muted);font-size:.75rem;line-height:1.2}
+.proto{font-size:.72rem;letter-spacing:.04em;color:var(--warn);background:var(--warn-soft);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.seg{display:flex;background:var(--sunk);border-radius:8px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:.85rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:.9rem;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.small{padding:4px 10px;font-size:.8rem}
+.btn.big{padding:12px 22px;font-size:1rem}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent)}
+.btn.danger{color:var(--crit)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+main{padding-block:24px 64px}
+.stack{display:flex;flex-direction:column;gap:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
+.panel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:.82rem}
+.eyebrow{font-size:.75rem;letter-spacing:.06em;color:var(--muted);margin:0}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0}
+
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;padding:2px 9px;border-radius:99px;white-space:nowrap;font-weight:500}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-ok{background:var(--ok-soft);color:var(--ok)}
+.c-warn{background:var(--warn-soft);color:var(--warn)}
+.c-crit{background:var(--crit-soft);color:var(--crit)}
+.c-gold{background:var(--gold-soft);color:var(--gold)}
+.c-neutral{background:var(--sunk);color:var(--muted)}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;font-size:.92rem}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.badge{background:var(--crit);color:#fff;border-radius:99px;font-size:.7rem;padding:0 6px;margin-left:4px}
+
+.tbl-wrap{overflow-x:auto;margin-inline:-4px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:.78rem;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+input[type=text],input[type=tel],input[type=password],input[type=number],input[type=date],input[type=search],select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 11px;font-size:.95rem;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.form{display:flex;flex-direction:column;gap:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+.radios{display:flex;gap:8px;flex-wrap:wrap}
+.radios label{flex:1;min-width:110px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--ink)}
+.radios label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.pick{display:flex;flex-direction:column;gap:8px}
+.pick label{border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;color:var(--ink)}
+.pick label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.check{display:flex;gap:8px;align-items:center;font-size:.88rem;color:var(--ink);cursor:pointer}
+.err{color:var(--crit);font-size:.8rem;min-height:1em}
+
+/* progress */
+.bar{height:8px;background:var(--gold-track);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.buddha{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+.buddha svg{display:block}
+.buddha b{font-family:var(--f-display);font-size:1.15rem;color:var(--gold)}
+.big{font-family:var(--f-display);font-size:2rem;line-height:1.1}
+
+/* donor */
+.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sumline{display:flex;gap:28px;flex-wrap:wrap;align-items:baseline}
+.sumline div span{display:block}
+.bens{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.ben{display:flex;flex-direction:column;gap:14px}
+.ben-top{display:flex;gap:16px;align-items:center}
+.ben-name{font-family:var(--f-display);font-weight:700;font-size:1.1rem;line-height:1.35}
+.statue-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding-top:10px;border-top:1px solid var(--line)}
+.addcard{border:1.5px dashed var(--line);background:transparent;border-radius:var(--r);min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--muted);padding:20px}
+.addcard:hover{border-color:var(--accent);color:var(--accent)}
+.addcard b{font-size:1.6rem;line-height:1}
+
+/* wizard */
+.wsteps{display:flex;gap:6px;margin:4px 0 18px;flex-wrap:wrap}
+.wsteps span{flex:1;min-width:90px;font-size:.78rem;color:var(--muted);border-top:3px solid var(--line);padding-top:6px}
+.wsteps span.on{color:var(--ink);border-top-color:var(--accent);font-weight:600}
+.wsteps span.done{border-top-color:var(--gold)}
+.amounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.amounts button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 6px;cursor:pointer;font-size:.95rem}
+.amounts button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.amounts button small{display:block;font-size:.7rem;color:var(--muted)}
+.payinfo{background:var(--sunk);border-radius:10px;padding:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.payinfo .qr{width:120px;height:120px;background:#fff;border-radius:6px;padding:8px;flex:none}
+.payamt{font-family:var(--f-display);font-size:1.6rem;line-height:1.1}
+.done-mark{width:56px;height:56px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto}
+
+/* staff */
+.slipcard{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px}
+@media (max-width:560px){.slipcard{grid-template-columns:minmax(0,1fr)}}
+.slip{width:100%;aspect-ratio:3/4;max-width:100%;border-radius:8px;background:var(--sunk);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:.78rem;text-align:center}
+.slip img{width:100%;height:100%;object-fit:cover}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.kpi b{display:block;font-family:var(--f-display);font-size:1.7rem;line-height:1.2;margin-top:4px}
+.chart{display:flex;align-items:flex-end;gap:12px;height:200px;padding-top:24px;border-bottom:1px solid var(--line)}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.chart .col i{display:block;width:100%;max-width:44px;background:var(--accent);border-radius:4px 4px 0 0;opacity:.85}
+.chart .col:last-child i{opacity:1}
+.chart .col span{font-size:.72rem;color:var(--muted)}
+.chart-x{display:flex;gap:12px}
+.chart-x span{flex:1;text-align:center;font-size:.78rem;color:var(--muted)}
+.split{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;background:var(--surface)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+.notice{display:flex;gap:10px;padding:12px 14px;border-radius:8px;font-size:.86rem}
+.notice.warn{background:var(--warn-soft);color:var(--warn)}
+.notice.ok{background:var(--ok-soft);color:var(--ok)}
+.notice.gold{background:var(--gold-soft);color:var(--gold)}
+.notice.crit{background:var(--crit-soft);color:var(--crit)}
+
+.login{max-width:420px;margin:40px auto 0}
+.login .panel{padding:28px}
+.demo{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+
+.overlay{position:fixed;inset:0;background:rgba(20,14,8,.55);z-index:20;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.modal{background:var(--surface);border-radius:12px;max-width:560px;width:100%;padding:22px}
+.modal.wide{max-width:720px}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:.88rem;z-index:30;max-width:calc(100% - 32px)}
+
+/* certificate: always light paper, like the printed document */
+.cert{background:#FFFDF7;color:#2A2118;font-family:var(--f-doc);border:1px solid #D9CBA6;outline:6px double #C9B27A;outline-offset:-14px;padding:40px 36px;text-align:center;border-radius:4px}
+.cert h2{font-family:var(--f-display);font-size:1.6rem;color:#7A4A10;margin:6px 0 2px}
+.cert .who{font-family:var(--f-display);font-size:1.5rem;margin:6px 0 10px;color:#2A2118}
+.cert .meta{display:flex;justify-content:space-between;font-size:.82rem;color:#6B6257;margin:14px 0 18px;gap:8px;flex-wrap:wrap}
+.cert .amt{display:inline-block;border-top:1px solid #D9CBA6;border-bottom:1px solid #D9CBA6;padding:8px 18px;margin:12px 0}
+.cert .sign{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:end;margin-top:34px;font-size:.82rem;color:#6B6257}
+.cert .stamp{width:76px;height:76px;border:1.5px dashed #B0520D;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#B0520D;font-size:.7rem}
+.cert .line{border-top:1px dotted #6B6257;padding-top:6px}
+@media (max-width:520px){.cert{padding:28px 18px}.cert .sign{grid-template-columns:1fr}.cert .stamp{margin:auto}}
+@media (prefers-reduced-motion:no-preference){.panel,.kpi{animation:in .25s ease-out}@keyframes in{from{transform:translateY(4px)}to{transform:none}}}
+</style>
+
+<header class="top"><div class="wrap" id="topbar"></div></header>
+<main><div class="wrap" id="app"></div></main>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+const GOAL = 10000;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('th-TH');
+const thDate = d => new Date(d + 'T00:00:00').toLocaleDateString('th-TH', {day:'numeric', month:'short', year:'numeric'});
+const phoneFmt = p => p.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
+const CHANNELS = {transfer:'โอนธนาคาร', promptpay:'พร้อมเพย์', qr:'QR Code'};
+const RELATIONS = ['ตนเอง','บิดา','มารดา','คู่สมรส','บุตร','ญาติ','ครอบครัว','อื่น ๆ'];
+const TODAY = '2026-11-30';
+
+function calc(total){ return {statues: Math.floor(total / GOAL), progress: total % GOAL, remain: GOAL - total % GOAL}; }
+function bahtText(n){
+  const d=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'], u=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+  const seg = x => { const s=String(x); let out='';
+    for (let i=0;i<s.length;i++){ const k=+s[i], p=s.length-i-1; if(!k) continue;
+      if (p===1 && k===1) out+='สิบ'; else if (p===1 && k===2) out+='ยี่สิบ';
+      else if (p===0 && k===1 && s.length>1) out+='เอ็ด'; else out+=d[k]+u[p]; }
+    return out; };
+  if (!n) return 'ศูนย์บาทถ้วน';
+  const m=Math.floor(n/1e6), r=n%1e6;
+  return (m?seg(m)+'ล้าน':'') + (r?seg(r):'') + 'บาทถ้วน';
+}
+console.assert(calc(10000).statues===1 && calc(10000).progress===0, 'calc 10000');
+console.assert(calc(17500).statues===1 && calc(17500).progress===7500 && calc(17500).remain===2500, 'calc 17500');
+console.assert(bahtText(2500)==='สองพันห้าร้อยบาทถ้วน' && bahtText(21)==='ยี่สิบเอ็ดบาทถ้วน', 'bahtText');
+
+/* ---------- sample data: donor account → merit names (ผู้รับบุญ) → donations ---------- */
+let donors = [
+  {id:'D0001', name:'นายสมชาย ใจบุญ', phone:'0812345678'},
+  {id:'D0002', name:'นางมาลี ศรีสุข', phone:'0898765432'},
+  {id:'D0003', name:'นายประเสริฐ ทองดี', phone:'0861112233'},
+  {id:'D0004', name:'นางสาววันเพ็ญ แก้วมณี', phone:'0954443322'},
+  {id:'D0005', name:'นายอนุชา พรหมมา', phone:'0823334455'},
+];
+let bens = [
+  {id:'B01', donorId:'D0001', name:'นายสมชาย ใจบุญ', rel:'ตนเอง'},
+  {id:'B02', donorId:'D0001', name:'อุทิศแด่ นางทองใบ ใจบุญ', rel:'มารดา', late:true},
+  {id:'B03', donorId:'D0002', name:'อุทิศแด่ นายบุญมี ศรีสุข', rel:'บิดา', late:true},
+  {id:'B04', donorId:'D0002', name:'อุทิศแด่ นางบุญมา ศรีสุข', rel:'มารดา', late:true},
+  {id:'B05', donorId:'D0003', name:'นายประเสริฐ ทองดี', rel:'ตนเอง'},
+  {id:'B06', donorId:'D0004', name:'ครอบครัวแก้วมณี', rel:'ครอบครัว'},
+  {id:'B07', donorId:'D0005', name:'นายอนุชา พรหมมา', rel:'ตนเอง'},
+];
+let benSeq = bens.length;
+let donations = [
+  ['B03','2026-05-20',10000,'transfer','legacy'],['B01','2026-06-14',1000,'transfer','legacy'],
+  ['B06','2026-07-03',5000,'promptpay','legacy'],['B01','2026-07-12',2000,'promptpay','legacy'],
+  ['B01','2026-08-09',3000,'qr','staff'],['B04','2026-08-15',10000,'transfer','staff'],
+  ['B01','2026-09-06',4000,'transfer','donor'],['B05','2026-09-21',1500,'qr','donor'],
+  ['B02','2026-10-11',5000,'transfer','donor'],['B06','2026-10-30',4500,'promptpay','donor'],
+  ['B05','2026-11-02',2500,'qr','donor'],['B02','2026-11-08',2500,'promptpay','donor'],
+  ['B07','2026-11-20',10000,'qr','staff'],
+].map((r,i)=>({id:i+1, no:`DON-2569-${String(i+1).padStart(5,'0')}`, bid:r[0], date:r[1], amount:r[2], channel:r[3], source:r[4], status:'verified'}));
+donations.push(
+  {id:14, no:null, bid:'B02', date:'2026-11-29', amount:1000, channel:'qr', source:'donor', status:'pending', sent:'29 พ.ย. 2569 · 19:42'},
+  {id:15, no:null, bid:'B06', date:'2026-11-28', amount:500, channel:'promptpay', source:'donor', status:'pending', sent:'28 พ.ย. 2569 · 08:15'},
+);
+let donSeq = 15, receiptSeq = 13;
+let statues = [
+  {id:1, bid:'B01', no:1, inscription:'นายสมชาย ใจบุญ', engrave:'engraving', gift:'waiting'},
+  {id:2, bid:'B03', no:1, inscription:'อุทิศแด่ นายบุญมี ศรีสุข', engrave:'done', gift:'given'},
+  {id:3, bid:'B04', no:1, inscription:'อุทิศแด่ นางบุญมา ศรีสุข', engrave:'engraving', gift:'given'},
+  {id:4, bid:'B07', no:1, inscription:'นายอนุชา พรหมมา', engrave:'pending', gift:'waiting'},
+];
+let statueSeq = 4;
+let complaints = [{id:1, donorId:'D0004', date:'2026-11-01', text:'ยอดเดือนกรกฎาคมโอนไป 5,000 บาท แต่ไม่เห็นใบอนุโมทนาบัตร', status:'open'}];
+let approvals = [{id:1, donId:13, from:10000, to:8000, by:'สมศรี (เจ้าหน้าที่)', reason:'ตรวจสลิปซ้ำแล้ว ยอดโอนจริง 8,000 บาท', status:'open'}];
+let audit = [
+  {t:'2026-11-29 19:42', who:'นายสมชาย ใจบุญ (ผู้บริจาค)', what:'แจ้งโอน 1,000 บาท ให้ “อุทิศแด่ นางทองใบ ใจบุญ”', detail:'QR Code · แนบสลิป'},
+  {t:'2026-11-20 14:12', who:'ระบบ', what:'สะสมครบ องค์ที่ 1 ของ “นายอนุชา พรหมมา”', detail:'สถานะ → รอตรวจสอบสิทธิ์'},
+  {t:'2026-11-09 09:30', who:'ประยูร (เจ้าหน้าที่)', what:'ยืนยันยอด DON-2569-00012', detail:'2,500 บาท · พร้อมเพย์'},
+];
+const staffUsers = [{name:'สมศรี รักษ์ธรรม', role:'เจ้าหน้าที่'}, {name:'ประยูร มั่นคง', role:'เจ้าหน้าที่'}, {name:'พระครูสุธรรม', role:'ผู้บริหาร'}];
+
+const donorOf = id => donors.find(d=>d.id===id);
+const benOf = id => bens.find(b=>b.id===id);
+const bensOf = donorId => bens.filter(b=>b.donorId===donorId);
+const verified = () => donations.filter(d=>d.status==='verified');
+const totalB = bid => verified().filter(d=>d.bid===bid).reduce((s,d)=>s+d.amount,0);
+const pendingB = bid => donations.filter(d=>d.bid===bid && d.status==='pending').reduce((s,d)=>s+d.amount,0);
+const totalD = donorId => bensOf(donorId).reduce((s,b)=>s+totalB(b.id),0);
+const statuesB = bid => statues.filter(s=>s.bid===bid).sort((a,b)=>a.no-b.no);
+const statuesD = donorId => statues.filter(s=>benOf(s.bid).donorId===donorId);
+const donsD = donorId => donations.filter(d=>benOf(d.bid).donorId===donorId);
+const now = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const log = (who, what, detail='') => audit.unshift({t:now(), who, what, detail});
+
+/* Each merit name counts toward its own statues. Create a statue per 10,000 verified baht; never delete one when a total drops (admin decides). */
+function syncStatues(bid){
+  const b = benOf(bid), earned = calc(totalB(bid)).statues, list = statuesB(bid), made = [];
+  for (let n = list.length + 1; n <= earned; n++){
+    const s = {id:++statueSeq, bid, no:n, inscription:b.name, engrave:'pending', gift:'waiting'};
+    statues.push(s); made.push(s);
+    log('ระบบ', `สะสมครบ องค์ที่ ${n} ของ “${b.name}”`, 'สถานะ → รอตรวจสอบสิทธิ์');
+  }
+  list.forEach(s => {
+    if (s.no > earned && s.engrave !== 'review'){ s.prev = s.engrave; s.engrave = 'review'; log('ระบบ', `ยอดไม่ครบ องค์ที่ ${s.no} ของ “${b.name}”`, 'สถานะ → รอตรวจสอบยอด'); }
+    else if (s.no <= earned && s.engrave === 'review'){ s.engrave = s.prev || 'pending'; }
+  });
+  return made;
+}
+
+const ENGRAVE = {pending:['รอตรวจสอบสิทธิ์','c-warn'], engraving:['กำลังจารึก','c-gold'], done:['จารึกชื่อแล้ว','c-ok'], review:['รอตรวจสอบยอด','c-crit']};
+const GIFT = {waiting:['รอรับพระของขวัญ','c-neutral'], given:['รับพระของขวัญแล้ว','c-ok']};
+const DSTAT = {verified:['ยืนยันแล้ว','c-ok'], pending:['รอตรวจสลิป','c-warn'], rejected:['ไม่ผ่าน','c-crit']};
+const chip = ([t,c]) => `<span class="chip ${c}">${t}</span>`;
+/* Seated Buddha that fills with gold from the base up as the name's total grows toward 10,000. */
+let figSeq = 0;
+function buddha(pct){
+  const id = 'fig' + (++figSeq), top = 3, bottom = 114, y = bottom - (bottom - top) * pct / 100;
+  const shape = `<path d="M50 3Q54 10 50 14Q46 10 50 3Z"/><ellipse cx="50" cy="19" rx="7" ry="6"/><ellipse cx="50" cy="31" rx="11.5" ry="13"/><path d="M37 45Q50 40 63 45L73 76Q50 82 27 76Z"/><ellipse cx="50" cy="83" rx="35" ry="11"/><path d="M17 95Q50 88 83 95L78 106Q50 110 22 106Z"/><rect x="27" y="106" width="46" height="8" rx="2"/>`;
+  return `<div class="buddha"><svg width="84" height="98" viewBox="0 0 100 117" role="img" aria-label="สะสมแล้ว ${pct}%"><defs><clipPath id="${id}"><rect x="0" y="${y}" width="100" height="${bottom - y}"/></clipPath></defs><g fill="var(--gold-track)">${shape}</g><g fill="var(--gold)" clip-path="url(#${id})">${shape}</g></svg><b class="num">${pct}%</b></div>`;
+}
+const wheel = (c, sz) => `<svg width="${sz}" height="${sz}" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="${c}" stroke-width="2"/><circle cx="17" cy="17" r="4" fill="${c}"/>${[0,45,90,135].map(a=>`<line x1="17" y1="3" x2="17" y2="31" stroke="${c}" stroke-width="1.5" transform="rotate(${a} 17 17)"/>`).join('')}</svg>`;
+
+/* ---------- state ---------- */
+const S = {role:'login', loginStep:'login', donorId:'D0001', staffTab:'verify', adminTab:'overview', search:''};
+let W = null; // donate wizard
+const setRole = r => { S.role = r; S.loginStep='login'; render(); window.scrollTo(0,0); };
+function toast(msg){
+  const el = document.getElementById('toast-root');
+  el.innerHTML = `<div class="toast" role="status">${esc(msg)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(()=>el.innerHTML='', 3400);
+}
+function openModal(html, wide){ document.getElementById('modal-root').innerHTML = `<div class="overlay" data-act="close-overlay"><div class="modal ${wide?'wide':''}" role="dialog" aria-modal="true">${html}</div></div>`; }
+function closeModal(){ document.getElementById('modal-root').innerHTML=''; W = null; }
+
+/* ---------- top bar + login ---------- */
+function renderTop(){
+  const roles = [['donor','ผู้บริจาค'],['staff','เจ้าหน้าที่'],['admin','ผู้บริหาร']];
+  document.getElementById('topbar').innerHTML = `
+    <div class="brand">${wheel('var(--gold)',34)}<div><b>บุญของฉัน</b><small>องค์พระเจดีย์พัฒนานิคม · ลพบุรี</small></div></div>
+    <span class="proto">ต้นแบบ · ข้อมูลตัวอย่าง</span>
+    ${S.role==='login' ? '' : `<div class="seg" role="group" aria-label="สลับมุมมอง">${roles.map(([k,t])=>`<button data-act="role" data-v="${k}" aria-pressed="${S.role===k}">${t}</button>`).join('')}</div>
+    <button class="btn small" data-act="logout">ออกจากระบบ</button>`}`;
+}
+function renderLogin(){
+  if (S.loginStep === 'forgot') return `
+    <div class="login"><div class="panel stack">
+      <div><h1>กู้คืนรหัสผ่าน</h1><p class="muted small" style="margin:4px 0 0">ระบบจะส่งรหัส OTP 6 หลักไปที่เบอร์โทรที่ลงทะเบียนไว้</p></div>
+      <form class="form" data-form="otp">
+        <label class="f">เบอร์โทรศัพท์<input id="otp-phone" type="tel" inputmode="numeric" maxlength="10" value="0812345678"></label>
+        <label class="f">รหัส OTP<input id="otp-code" type="text" inputmode="numeric" maxlength="6" placeholder="กด “ส่ง OTP” ก่อน"></label>
+        <label class="f">รหัสผ่านใหม่<input id="otp-pass" type="password" placeholder="อย่างน้อย 8 ตัวอักษร"></label>
+        <div class="err" id="otp-err"></div>
+        <div class="row2"><button type="button" class="btn" data-act="send-otp">ส่ง OTP</button><button class="btn primary">ตั้งรหัสผ่านใหม่</button></div>
+      </form>
+      <button class="btn ghost" data-act="to-login">กลับไปหน้าเข้าสู่ระบบ</button>
+    </div></div>`;
+  return `
+    <div class="login"><div class="panel stack">
+      <div><p class="eyebrow">ระบบสะสมบุญสร้างองค์พระประจำตัว</p><h1>เข้าสู่ระบบ</h1>
+        <p class="muted small" style="margin:4px 0 0">ใช้เบอร์โทรศัพท์ที่ลงทะเบียนไว้ ครั้งแรกรหัสผ่านคือเลข 4 หลักท้ายของเบอร์โทร</p></div>
+      <form class="form" data-form="login">
+        <label class="f">เบอร์โทรศัพท์<input id="lg-phone" type="tel" inputmode="numeric" maxlength="10" value="0812345678" autocomplete="username"></label>
+        <label class="f">รหัสผ่าน<input id="lg-pass" type="password" placeholder="รหัสผ่าน" autocomplete="current-password"></label>
+        <div class="err" id="lg-err"></div>
+        <button class="btn primary">เข้าสู่ระบบ</button>
+      </form>
+      <button class="btn ghost" data-act="forgot">ลืมรหัสผ่าน</button>
+    </div>
+    <p class="muted small" style="text-align:center;margin:18px 0 0">ตัวอย่าง: 081-234-5678 · รหัส 5678</p>
+    <div class="demo"><button class="btn small" data-act="role" data-v="staff">หน้าจอเจ้าหน้าที่</button><button class="btn small" data-act="role" data-v="admin">หน้าจอผู้บริหาร</button></div>
+    </div>`;
+}
+
+/* ---------- donor portal (sees only own names and donations) ---------- */
+function renderDonor(){
+  const d = donorOf(S.donorId), list = bensOf(d.id), total = totalD(d.id), st = statuesD(d.id).length;
+  const pend = donsD(d.id).filter(x=>x.status==='pending');
+  const hist = donsD(d.id).sort((a,b)=>b.date.localeCompare(a.date) || b.id-a.id);
+  return `<div class="stack">
+    <div class="hello">
+      <div><p class="eyebrow">สวัสดี</p><h1>${esc(d.name)}</h1></div>
+      <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <label class="f small">ดูในฐานะ (ต้นแบบ)<select id="donor-pick">${donors.map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+        <button class="btn primary big" data-act="donate">ร่วมบุญ</button></div>
+    </div>
+
+    <section class="panel"><div class="sumline">
+      <div><span class="small muted">ยอดร่วมบุญทุกชื่อ</span><span class="big num">${fmt(total)} <small style="font-size:.9rem">บาท</small></span></div>
+      <div><span class="small muted">องค์พระที่สะสมครบ</span><span class="big num">${st} <small style="font-size:.9rem">องค์</small></span></div>
+      <div><span class="small muted">ชื่อที่ร่วมบุญ</span><span class="big num">${list.length} <small style="font-size:.9rem">ชื่อ</small></span></div>
+    </div>
+    ${pend.length?`<div class="notice warn" style="margin-top:14px">มี ${pend.length} รายการ รวม ${fmt(pend.reduce((s,x)=>s+x.amount,0))} บาท รอเจ้าหน้าที่ตรวจสลิป ยอดจะเพิ่มเมื่อยืนยันแล้ว</div>`:''}
+    </section>
+
+    <section class="stack" style="gap:12px">
+      <div class="panel-h" style="margin:0"><h2>ชื่อที่ร่วมบุญ</h2><span class="small muted">ทุก 10,000 บาทของแต่ละชื่อ = องค์พระ 1 องค์ จารึกชื่อนั้นที่ฐาน</span></div>
+      <div class="bens">
+        ${list.map(b=>{const t=totalB(b.id), c=calc(t), p=Math.round(c.progress/GOAL*100), pb=pendingB(b.id), ss=statuesB(b.id);
+          return `<article class="panel ben">
+            <div class="ben-top">${buddha(p)}
+              <div style="min-width:0"><div class="ben-name">${esc(b.name)}</div><div class="small muted">${esc(b.rel)}${b.late?' · ผู้ล่วงลับ':''}</div>
+                <div class="num" style="margin-top:6px"><b>${fmt(t)}</b> <span class="small muted">บาทสะสม</span></div></div></div>
+            <div class="small">องค์ที่ ${c.statues+1}: ${fmt(c.progress)} / ${fmt(GOAL)} บาท · อีก <b class="num">${fmt(c.remain)}</b> บาท${pb?` <span class="chip c-warn">+${fmt(pb)} รอตรวจ</span>`:''}</div>
+            ${ss.map(s=>`<div class="statue-line"><b>องค์ที่ ${s.no}</b>${chip(ENGRAVE[s.engrave])}${chip(GIFT[s.gift])}</div>`).join('')}
+            <button class="btn" data-act="donate" data-v="${b.id}">ร่วมบุญให้ชื่อนี้</button>
+          </article>`}).join('')}
+        <button class="addcard" data-act="add-ben"><b>+</b><span>เพิ่มชื่อผู้รับบุญ</span><span class="small">ให้ตนเอง คนในครอบครัว หรืออุทิศแด่ผู้ล่วงลับ</span></button>
+      </div>
+    </section>
+
+    <div class="grid2">
+      <section class="panel"><div class="panel-h"><h2>ประวัติการร่วมบุญ</h2><span class="small muted">${hist.length} รายการ</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>วันที่</th><th>ให้ชื่อ</th><th class="r">บาท</th><th>สถานะ</th><th></th></tr></thead><tbody>
+        ${hist.map(x=>`<tr><td class="num" style="white-space:nowrap">${thDate(x.date)}</td><td>${esc(benOf(x.bid).name)}<div class="small muted">${CHANNELS[x.channel]}${x.no?` · ${x.no}`:''}</div>${x.reason?`<div class="small" style="color:var(--crit)">${esc(x.reason)}</div>`:''}</td><td class="r num">${fmt(x.amount)}</td><td>${chip(DSTAT[x.status])}</td><td class="r">${x.status==='verified'?`<button class="btn small" data-act="cert" data-v="${x.id}">ใบอนุโมทนา</button>`:''}</td></tr>`).join('')}
+        </tbody></table></div></section>
+      <section class="panel"><div class="panel-h"><h2>บัญชีของฉัน</h2></div>
+        <dl class="kv small"><dt>รหัสผู้บริจาค</dt><dd class="num">${d.id}</dd><dt>เบอร์โทร</dt><dd class="num">${phoneFmt(d.phone)}</dd></dl>
+        <p class="small muted" style="margin:12px 0 0">ท่านเห็นได้เฉพาะยอดและชื่อที่ท่านร่วมบุญเท่านั้น</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn small" data-act="complain">แจ้งข้อมูลไม่ถูกต้อง</button><button class="btn small" data-act="change-pass">เปลี่ยนรหัสผ่าน</button></div>
+      </section>
+    </div></div>`;
+}
+
+/* ---------- donate wizard: 1 choose name → 2 amount → 3 transfer + slip → 4 sent ---------- */
+function startDonate(bid){
+  const own = bensOf(S.donorId);
+  W = {step:1, bid: bid || (own[0] && own[0].id) || 'new', amount:0, channel:'qr', slip:null, slipURL:null, date:TODAY, newName:'', newRel:'ตนเอง', newLate:false};
+  if (bid) W.step = 2;
+  renderWizard();
+}
+function renderWizard(){
+  const steps = ['เลือกชื่อ','จำนวนเงิน','โอนและแนบสลิป'];
+  const head = W.step<4 ? `<h2>ร่วมบุญสร้างองค์พระประจำตัว</h2><div class="wsteps">${steps.map((t,i)=>`<span class="${i+1===W.step?'on':i+1<W.step?'done':''}">${i+1}. ${t}</span>`).join('')}</div>` : '';
+  let body = '';
+  if (W.step===1){
+    const own = bensOf(S.donorId);
+    body = `<p class="small muted" style="margin:0 0 10px">ยอดจะสะสมแยกตามชื่อ เมื่อชื่อใดครบ 10,000 บาท จะได้องค์พระ 1 องค์และจารึกชื่อนั้นที่ฐาน</p>
+      <div class="pick" role="radiogroup">${own.map(b=>{const c=calc(totalB(b.id));return `<label><input type="radio" name="w-bid" value="${b.id}" ${W.bid===b.id?'checked':''}>
+        <span><b>${esc(b.name)}</b><span class="small muted" style="display:block">${esc(b.rel)} · สะสม ${fmt(totalB(b.id))} บาท</span></span><span class="small muted num">อีก ${fmt(c.remain)}</span></label>`}).join('')}
+        <label><input type="radio" name="w-bid" value="new" ${W.bid==='new'?'checked':''}><span><b>เพิ่มชื่อใหม่</b><span class="small muted" style="display:block">ให้คนในครอบครัว หรืออุทิศแด่ผู้ล่วงลับ</span></span><span></span></label></div>
+      <div id="w-new" class="form" style="margin-top:12px" ${W.bid==='new'?'':'hidden'}>${benFields('w')}</div>
+      <div class="err" id="w-err"></div>
+      <div class="mfoot"><button class="btn" data-act="close">ยกเลิก</button><button class="btn primary" data-act="w-next">ถัดไป</button></div>`;
+  }
+  if (W.step===2){
+    const b = W.bid==='new' ? {name:W.newName} : benOf(W.bid), t = W.bid==='new' ? 0 : totalB(W.bid), c = calc(t);
+    const opts = [[500],[1000],[2000],[5000],[10000]];
+    opts.push(opts.some(o=>o[0]===c.remain) ? [20000] : [c.remain,'ครบองค์นี้พอดี']);
+    body = `<div class="notice gold" style="margin-bottom:14px">ร่วมบุญให้ <b>&nbsp;${esc(b.name)}&nbsp;</b> · สะสมแล้ว ${fmt(t)} บาท</div>
+      <div class="amounts">${opts.map(([v,l])=>`<button type="button" data-act="w-amt" data-v="${v}" aria-pressed="${W.amount===v}"><span class="num">${fmt(v)}</span>${l?`<small>${l}</small>`:''}</button>`).join('')}</div>
+      <label class="f" style="margin-top:12px">หรือระบุจำนวนเอง (บาท)<input id="w-amount" type="number" min="1" step="1" inputmode="numeric" value="${W.amount||''}" placeholder="เช่น 3000"></label>
+      <div id="w-prev" class="small" style="margin-top:12px"></div>
+      <div class="err" id="w-err"></div>
+      <div class="mfoot"><button class="btn" data-act="w-back">ย้อนกลับ</button><button class="btn primary" data-act="w-next">ถัดไป</button></div>`;
+  }
+  if (W.step===3){
+    const info = {
+      transfer:`<div><div class="small muted">โอนเข้าบัญชี</div><div><b>ธุดงคสถานพัฒนานิคม</b></div><div class="small muted">ธนาคารและเลขบัญชีจริงของวัดจะแสดงที่นี่</div><div class="num" style="font-weight:600">xxx-x-xxxxx-x</div></div>`,
+      promptpay:`<div><div class="small muted">พร้อมเพย์</div><div><b>ธุดงคสถานพัฒนานิคม</b></div><div class="small muted">หมายเลขพร้อมเพย์ของวัดจะแสดงที่นี่</div><div class="num" style="font-weight:600">x-xxxx-xxxxx-xx-x</div></div>`,
+      qr:`${fakeQR()}<div><div class="small muted">สแกนด้วยแอปธนาคาร</div><div><b>ธุดงคสถานพัฒนานิคม</b></div><div class="small muted">ระบบจริงสร้าง QR พร้อมเพย์ตามยอดให้อัตโนมัติ</div></div>`,
+    }[W.channel];
+    body = `<div class="radios" role="radiogroup">${Object.entries(CHANNELS).map(([k,t])=>`<label><input type="radio" name="w-ch" value="${k}" ${W.channel===k?'checked':''}>${t}</label>`).join('')}</div>
+      <div class="payinfo" style="margin-top:12px">${info}<div style="margin-left:auto;text-align:right"><div class="small muted">ยอดที่ต้องโอน</div><div class="payamt num">${fmt(W.amount)}</div><div class="small muted">บาท</div></div></div>
+      <div class="form" style="margin-top:14px">
+        <div class="row2"><label class="f">วันที่โอน<input id="w-date" type="date" value="${W.date}" max="${TODAY}"></label>
+        <label class="f">แนบสลิปการโอน<input id="w-slip" type="file" accept="image/*,.pdf"></label></div>
+        ${W.slip?`<div class="small" style="color:var(--ok)">แนบแล้ว: ${esc(W.slip.name)}</div>`:''}
+      </div>
+      <div class="err" id="w-err"></div>
+      <div class="mfoot"><button class="btn" data-act="w-back">ย้อนกลับ</button><button class="btn primary" data-act="w-submit">ส่งข้อมูลการโอน</button></div>`;
+  }
+  if (W.step===4){
+    const b = benOf(W.bid);
+    body = `<div style="text-align:center" class="stack"><div class="done-mark"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
+      <div><h2>ส่งข้อมูลการโอนแล้ว</h2><p class="muted" style="margin:6px 0 0">${fmt(W.amount)} บาท ให้ “${esc(b.name)}”</p></div>
+      <div class="notice warn" style="text-align:left">เจ้าหน้าที่จะตรวจสลิปภายใน 1–2 วัน เมื่อยืนยันแล้วยอดจะเพิ่มในชื่อนี้ และดาวน์โหลดใบอนุโมทนาบัตรได้</div>
+      <div class="mfoot" style="justify-content:center"><button class="btn primary" data-act="close">กลับหน้าหลัก</button></div></div>`;
+  }
+  openModal(head + body);
+  if (W.step===2) wizardPreview();
+}
+function benFields(p){
+  return `<label class="f">ชื่อ-นามสกุลที่จะจารึก<input id="${p}-name" type="text" placeholder="เช่น นางทองใบ ใจบุญ" value="${esc(W?W.newName:'')}"></label>
+    <div class="row2"><label class="f">ความสัมพันธ์<select id="${p}-rel">${RELATIONS.map(r=>`<option ${W&&W.newRel===r?'selected':''}>${r}</option>`).join('')}</select></label>
+    <label class="check" style="align-self:end;padding-bottom:10px"><input id="${p}-late" type="checkbox" ${W&&W.newLate?'checked':''}> อุทิศแด่ผู้ล่วงลับ</label></div>
+    <p class="small muted" style="margin:0">ถ้าเลือกอุทิศแด่ผู้ล่วงลับ จะจารึกว่า “อุทิศแด่ …” นำหน้าชื่อ</p>`;
+}
+function fakeQR(){
+  let cells = '', seed = 7;
+  for (let y=0;y<21;y++) for (let x=0;x<21;x++){ seed = (seed*73+11)%101;
+    const finder = (x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);
+    const on = finder ? ((x%14<7&&y%14<7) && ([0,6].includes(x%14)||[0,6].includes(y%14)||(x%14>1&&x%14<5&&y%14>1&&y%14<5))) : seed%2;
+    if (on) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
+  return `<svg class="qr" viewBox="0 0 21 21" fill="#1A120A" role="img" aria-label="ตัวอย่าง QR พร้อมเพย์">${cells}</svg>`;
+}
+function wizardPreview(){
+  const el = document.getElementById('w-prev'); if (!el) return;
+  const t = W.bid==='new' ? 0 : totalB(W.bid), a = W.amount || 0, cb = calc(t), ca = calc(t + a);
+  el.innerHTML = !a ? '<span class="muted">เลือกหรือระบุจำนวนเงิน</span>'
+    : ca.statues > cb.statues ? `<div class="notice ok">เมื่อเจ้าหน้าที่ยืนยันยอด ชื่อนี้จะสะสมครบองค์ที่ ${cb.statues+1}${ca.statues-cb.statues>1?`–${ca.statues}`:''}</div>`
+    : `<span class="muted">หลังยืนยันยอด: ${fmt(ca.progress)} / ${fmt(GOAL)} บาท · อีก ${fmt(ca.remain)} บาทจะครบองค์ที่ ${ca.statues+1}</span>`;
+}
+function readBenFields(p){
+  const raw = document.getElementById(p+'-name').value.trim(), rel = document.getElementById(p+'-rel').value, late = document.getElementById(p+'-late').checked;
+  return {raw, rel, late, name: late && !raw.startsWith('อุทิศแด่') ? 'อุทิศแด่ ' + raw : raw};
+}
+function addBen(donorId, f){
+  const b = {id:'B'+String(++benSeq).padStart(2,'0'), donorId, name:f.name, rel:f.rel, late:f.late};
+  bens.push(b); log(donorOf(donorId).name + ' (ผู้บริจาค)', `เพิ่มชื่อผู้รับบุญ “${f.name}”`, f.rel); return b;
+}
+
+function certHtml(id){
+  const x = donations.find(d=>d.id==id), b = benOf(x.bid);
+  const running = verified().filter(y=>y.bid===b.id && (y.date < x.date || (y.date===x.date && y.id<=x.id))).reduce((s,y)=>s+y.amount,0);
+  return `<div class="cert">${wheel('#94721A',48)}
+    <div style="font-weight:600">ธุดงคสถานพัฒนานิคม จังหวัดลพบุรี</div><h2>ใบอนุโมทนาบัตร</h2>
+    <div class="meta num"><span>เลขที่ ${x.no}</span><span>วันที่ ${thDate(x.date)}</span></div>
+    <div>ขออนุโมทนาบุญแก่</div><div class="who">${esc(b.name)}</div>
+    <div>ที่ได้ร่วมบริจาคทรัพย์สะสมบุญสร้างองค์พระประจำตัว<br>เพื่อประดิษฐาน ณ องค์พระเจดีย์พัฒนานิคม</div>
+    <div class="amt"><b class="num">${fmt(x.amount)} บาท</b> (${bahtText(x.amount)})<br><span style="font-size:.82rem;color:#6B6257">ช่องทาง ${CHANNELS[x.channel]} · ยอดสะสม ณ วันที่ออกเอกสาร ${fmt(running)} บาท</span></div>
+    <div style="font-size:.9rem">ขออำนาจคุณพระศรีรัตนตรัย โปรดดลบันดาลให้ท่านและครอบครัว<br>ประสบแต่ความสุขความเจริญ</div>
+    <div class="sign"><div><div class="line">เจ้าหน้าที่รับบริจาค</div></div><div class="stamp">ตราประทับ</div><div><div class="line">เจ้าอาวาส ธุดงคสถานพัฒนานิคม</div></div></div>
+  </div>
+  <div class="mfoot"><button class="btn" data-act="pdf">ดาวน์โหลด PDF</button><button class="btn primary" data-act="close">ปิด</button></div>`;
+}
+
+/* ---------- staff ---------- */
+function renderStaff(){
+  const pend = donations.filter(d=>d.status==='pending').length, open = complaints.filter(c=>c.status==='open').length, sp = statues.filter(s=>s.engrave==='pending').length;
+  const tabs = [['verify','ตรวจสลิป',pend],['record','บันทึกการบริจาค'],['donors','ผู้บริจาค'],['statues','องค์พระ',sp],['complaints','เรื่องแจ้ง',open],['import','นำเข้าข้อมูลเดิม']];
+  const body = {verify:staffVerify, record:staffRecord, donors:staffDonors, statues:staffStatues, complaints:staffComplaints, import:staffImport}[S.staffTab]();
+  return `<div class="panel-h" style="margin-bottom:16px"><div><p class="eyebrow">ระบบเจ้าหน้าที่</p><h1>สวัสดี คุณสมศรี</h1></div></div>
+    <div class="tabs" role="tablist">${tabs.map(([k,t,b])=>`<button role="tab" data-act="staff-tab" data-v="${k}" aria-selected="${S.staffTab===k}">${t}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</div>${body}`;
+}
+function staffVerify(){
+  const list = donations.filter(d=>d.status==='pending').sort((a,b)=>a.id-b.id);
+  if (!list.length) return `<section class="panel"><p class="muted" style="margin:0">ไม่มีสลิปรอตรวจ ทุกรายการที่ผู้บริจาคแจ้งโอนจะมาอยู่ที่นี่</p></section>`;
+  return `<div class="stack">${list.map(x=>{const b=benOf(x.bid), d=donorOf(b.donorId), t=totalB(b.id), cb=calc(t), ca=calc(t+x.amount);
+    return `<section class="panel slipcard">
+      <div class="slip">${x.slipURL?`<img src="${x.slipURL}" alt="สลิปการโอน">`:`สลิปที่ผู้บริจาค<br>อัปโหลด`}</div>
+      <div class="stack" style="gap:12px">
+        <div class="panel-h" style="margin:0"><h2 class="num">${fmt(x.amount)} บาท</h2>${chip(DSTAT.pending)}</div>
+        <dl class="kv small">
+          <dt>ผู้บริจาค</dt><dd>${esc(d.name)} · <span class="num">${phoneFmt(d.phone)}</span></dd>
+          <dt>ให้ชื่อ</dt><dd><b>${esc(b.name)}</b></dd>
+          <dt>ช่องทาง</dt><dd>${CHANNELS[x.channel]} · โอนวันที่ ${thDate(x.date)}</dd>
+          <dt>ส่งเมื่อ</dt><dd>${esc(x.sent||'')}</dd></dl>
+        <div class="small">ยอดชื่อนี้ <span class="num">${fmt(t)} → <b>${fmt(t+x.amount)}</b></span> บาท ${ca.statues>cb.statues?chip([`ยืนยันแล้วจะครบองค์ที่ ${ca.statues}`,'c-ok']):''}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn danger" data-act="v-reject" data-v="${x.id}">สลิปไม่ถูกต้อง</button><button class="btn primary" data-act="v-ok" data-v="${x.id}">ยืนยันยอด ออกใบอนุโมทนา</button></div>
+      </div></section>`}).join('')}</div>`;
+}
+function benOptions(donorId){ return bensOf(donorId).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join(''); }
+function staffRecord(){
+  return `<div class="grid2">
+    <section class="panel"><div class="panel-h"><h2>บันทึกการบริจาค (รับที่วัด)</h2></div>
+      <form class="form" data-form="donation">
+        <label class="f">ผู้บริจาค<select id="rc-donor">${donors.map(d=>`<option value="${d.id}">${d.id} · ${esc(d.name)} · ${phoneFmt(d.phone)}</option>`).join('')}</select></label>
+        <label class="f">ให้ชื่อ<select id="rc-ben">${benOptions(donors[0].id)}</select></label>
+        <div class="row2">
+          <label class="f">จำนวนเงิน (บาท)<input id="rc-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="เช่น 2500"></label>
+          <label class="f">วันที่รับบริจาค<input id="rc-date" type="date" value="${TODAY}"></label></div>
+        <div class="f" style="font-size:.85rem;color:var(--muted)">ช่องทาง
+          <div class="radios">${Object.entries(CHANNELS).map(([k,t],i)=>`<label><input type="radio" name="rc-ch" value="${k}" ${i===0?'checked':''}>${t}</label>`).join('')}</div></div>
+        <label class="f">สลิป / หลักฐานการโอน (บังคับ)<input id="rc-slip" type="file" accept="image/*,.pdf"></label>
+        <div class="err" id="rc-err"></div>
+        <button class="btn primary">บันทึกรายการ</button>
+      </form></section>
+    <section class="panel" aria-live="polite"><div class="panel-h"><h2>ตรวจสอบก่อนบันทึก</h2></div><div id="rc-preview"></div></section>
+  </div>`;
+}
+function recordPreview(){
+  const el = document.getElementById('rc-preview'); if (!el) return;
+  const bid = document.getElementById('rc-ben').value, amt = Math.max(0, Math.floor(+document.getElementById('rc-amount').value || 0));
+  if (!bid){ el.innerHTML = '<p class="muted small">ผู้บริจาคนี้ยังไม่มีชื่อผู้รับบุญ</p>'; return; }
+  const before = totalB(bid), after = before + amt, cb = calc(before), ca = calc(after), n = ca.statues - cb.statues;
+  el.innerHTML = `<div class="stack" style="gap:14px">
+    <div><div class="small muted">ชื่อที่จะจารึก</div><div style="font-weight:600">${esc(benOf(bid).name)}</div></div>
+    <dl class="kv num"><dt>ยอดสะสมเดิม</dt><dd>${fmt(before)} บาท</dd><dt>รายการนี้</dt><dd>+ ${fmt(amt)} บาท</dd><dt style="color:var(--ink);font-weight:600">ยอดสะสมใหม่</dt><dd style="font-weight:600">${fmt(after)} บาท</dd></dl>
+    <div><div class="small muted" style="margin-bottom:6px">องค์ที่ ${ca.statues+1}: ${fmt(ca.progress)} / ${fmt(GOAL)}</div><div class="bar"><i style="width:${ca.progress/GOAL*100}%"></i></div></div>
+    ${n>0?`<div class="notice ok">รายการนี้ทำให้สะสมครบ ${n} องค์ ระบบจะส่งเข้าคิว “รอตรวจสอบสิทธิ์”</div>`:`<div class="small muted">อีก ${fmt(ca.remain)} บาท จะครบองค์ที่ ${ca.statues+1}</div>`}
+  </div>`;
+}
+function staffDonors(){
+  return `<section class="panel"><div class="panel-h"><h2>ผู้บริจาค</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:flex-end"><input id="dn-search" type="search" placeholder="ค้นหาชื่อ เบอร์โทร หรือรหัส" value="${esc(S.search)}" style="max-width:280px"><button class="btn primary" data-act="add-donor">เพิ่มผู้บริจาค</button><button class="btn" data-act="export">ส่งออก Excel</button></div></div>
+    <div class="tbl-wrap" id="dn-table">${donorTable()}</div></section>`;
+}
+function donorTable(){
+  const q = S.search.trim().toLowerCase().replace(/-/g,'');
+  const rows = donors.filter(d=>!q || [d.id,d.name,d.phone,...bensOf(d.id).map(b=>b.name)].some(v=>v.toLowerCase().includes(q)));
+  if (!rows.length) return `<p class="muted small">ไม่พบผู้บริจาคที่ตรงกับ “${esc(S.search)}” ลองค้นด้วยเบอร์โทรหรือรหัสผู้บริจาค</p>`;
+  return `<table><thead><tr><th>รหัส</th><th>ผู้บริจาค</th><th>ชื่อที่ร่วมบุญ (ยอดสะสม)</th><th class="r">ยอดรวม</th><th class="r">องค์ครบ</th></tr></thead><tbody>
+    ${rows.map(d=>`<tr><td class="num">${d.id}</td><td>${esc(d.name)}<div class="small muted num">${phoneFmt(d.phone)}</div></td>
+      <td>${bensOf(d.id).map(b=>`<div class="small">${esc(b.name)} <span class="muted num">· ${fmt(totalB(b.id))}</span></div>`).join('') || '<span class="small muted">—</span>'}</td>
+      <td class="r num">${fmt(totalD(d.id))}</td><td class="r num">${statuesD(d.id).length}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+function staffStatues(){
+  const ord = {review:0,pending:1,engraving:2,done:3};
+  const rows = [...statues].sort((a,b)=>ord[a.engrave]-ord[b.engrave]);
+  return `<section class="panel"><div class="panel-h"><h2>องค์พระที่สะสมครบ</h2><span class="small muted">${statues.length} องค์</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>ชื่อที่จารึก</th><th>องค์ที่</th><th>ผู้บริจาค</th><th>การจารึก</th><th>พระของขวัญ</th><th></th></tr></thead><tbody>
+    ${rows.map(s=>{const d=donorOf(benOf(s.bid).donorId);
+      const act = s.engrave==='pending' ? `<button class="btn small primary" data-act="st-confirm" data-v="${s.id}">ยืนยันสิทธิ์ เริ่มจารึก</button>`
+        : s.engrave==='engraving' ? `<button class="btn small" data-act="st-engraved" data-v="${s.id}">บันทึกว่าจารึกแล้ว</button>`
+        : s.engrave==='review' ? `<span class="small muted">รอผู้บริหารตัดสิน</span>` : '';
+      const gift = s.gift==='waiting' && (s.engrave==='engraving'||s.engrave==='done') ? `<button class="btn small" data-act="st-gift" data-v="${s.id}">บันทึกส่งมอบ</button>` : '';
+      return `<tr><td>${esc(s.inscription)} <button class="btn small ghost" data-act="st-rename" data-v="${s.id}">แก้</button></td><td class="num">${s.no}</td><td>${esc(d.name)}</td><td>${chip(ENGRAVE[s.engrave])}</td><td>${chip(GIFT[s.gift])}</td><td class="r" style="white-space:nowrap">${act} ${gift}</td></tr>`}).join('')}
+    </tbody></table></div></section>`;
+}
+function staffComplaints(){
+  return `<section class="panel"><div class="panel-h"><h2>เรื่องแจ้งจากผู้บริจาค</h2><span class="small muted">แจ้งเตือนเข้า LINE OA ของเจ้าหน้าที่ทุกครั้ง</span></div>
+    ${complaints.map(c=>{const d=donorOf(c.donorId);return `<div class="statue-line" style="justify-content:space-between;padding-block:12px"><div style="min-width:0;flex:1"><div style="font-weight:600">${esc(d.name)} <span class="small muted num">· ${phoneFmt(d.phone)} · ${thDate(c.date)}</span></div><div>${esc(c.text)}</div></div>${c.status==='open'?`<button class="btn small" data-act="resolve" data-v="${c.id}">ปิดเรื่อง</button>`:chip(['ดำเนินการแล้ว','c-ok'])}</div>`}).join('') || '<p class="muted small">ยังไม่มีเรื่องแจ้ง</p>'}
+  </section>`;
+}
+function staffImport(){
+  const sample = [['นายสมพงษ์ ดีมาก','0871234567','นายสมพงษ์ ดีมาก','12/03/2568','3000',true],['นางสาวจันทร์ เพ็ญศรี','','อุทิศแด่ นายเพ็ญ เพ็ญศรี','02/04/2568','5000',false],['นายวีระ กล้าหาญ','0819876543','นายวีระ กล้าหาญ','15/05/2568','10000',true]];
+  return `<div class="grid2">
+    <section class="panel stack"><div><h2>นำเข้าข้อมูลยอดบริจาคเดิม</h2><p class="muted small" style="margin:4px 0 0">กรอกข้อมูลเดิมลงไฟล์ Excel แม่แบบ แล้วอัปโหลด ระบบจะตรวจทุกแถวก่อนนำเข้า</p></div>
+      <div class="notice gold small">คอลัมน์: ชื่อผู้บริจาค · เบอร์โทร · ชื่อที่จะจารึก · วันที่ (พ.ศ.) · จำนวนเงิน · ช่องทาง · หมายเหตุ</div>
+      <button class="btn" data-act="template">ดาวน์โหลดไฟล์แม่แบบ</button>
+      <label class="f">ไฟล์ .xlsx<input id="imp-file" type="file" accept=".xlsx,.xls,.csv"></label></section>
+    <section class="panel"><div class="panel-h"><h2>ตัวอย่างผลตรวจไฟล์</h2><span class="small muted">3 แถว</span></div>
+      <div class="tbl-wrap"><table><thead><tr><th>ผู้บริจาค</th><th>ชื่อจารึก</th><th class="r">บาท</th><th>ผล</th></tr></thead><tbody>
+      ${sample.map(r=>`<tr><td>${r[0]}<div class="small muted num">${r[1]||'ไม่มีเบอร์'}</div></td><td>${r[2]}</td><td class="r num">${fmt(+r[4])}</td><td>${r[5]?chip(['พร้อมนำเข้า','c-ok']):chip(['ไม่มีเบอร์โทร','c-crit'])}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn primary" data-act="do-import">นำเข้า 2 แถวที่ถูกต้อง</button></div></section></div>`;
+}
+
+/* ---------- admin ---------- */
+function renderAdmin(){
+  const open = approvals.filter(a=>a.status==='open').length;
+  const tabs = [['overview','ภาพรวม'],['approvals','อนุมัติการแก้ไข',open],['audit','ประวัติการแก้ไข'],['users','ผู้ใช้และระบบ']];
+  const body = {overview:adminOverview, approvals:adminApprovals, audit:adminAudit, users:adminUsers}[S.adminTab]();
+  return `<div class="panel-h" style="margin-bottom:16px"><div><p class="eyebrow">แดชบอร์ดผู้บริหาร</p><h1>โครงการสร้างองค์พระประจำตัว</h1></div><span class="small muted">ข้อมูล ณ 30 พ.ย. 2569</span></div>
+    <div class="tabs" role="tablist">${tabs.map(([k,t,b])=>`<button role="tab" data-act="admin-tab" data-v="${k}" aria-selected="${S.adminTab===k}">${t}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</div>${body}`;
+}
+function adminOverview(){
+  const grand = verified().reduce((s,d)=>s+d.amount,0), pendSlip = donations.filter(d=>d.status==='pending').length;
+  const months = ['มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.'], keys = ['06','07','08','09','10','11'];
+  const vals = keys.map(k=>verified().filter(d=>d.date.slice(5,7)===k).reduce((s,d)=>s+d.amount,0)), max = Math.max(...vals,1);
+  const eg = ['pending','engraving','done','review'].map(k=>[k,statues.filter(s=>s.engrave===k).length]);
+  const egColor = {pending:'var(--warn)',engraving:'var(--gold)',done:'var(--ok)',review:'var(--crit)'};
+  const given = statues.filter(s=>s.gift==='given').length;
+  return `<div class="stack">
+    <div class="kpis">
+      <div class="kpi"><span class="small muted">ผู้บริจาค</span><b class="num">${donors.length}</b><span class="small muted">${bens.length} ชื่อที่ร่วมบุญ</span></div>
+      <div class="kpi"><span class="small muted">ยอดบริจาคสะสม (ยืนยันแล้ว)</span><b class="num">${fmt(grand)}</b><span class="small muted">บาท</span></div>
+      <div class="kpi"><span class="small muted">องค์พระที่สะสมครบ</span><b class="num">${statues.length}</b><span class="small muted">จารึกแล้ว ${eg[2][1]} องค์</span></div>
+      <div class="kpi"><span class="small muted">รอดำเนินการ</span><b class="num" style="color:var(--warn)">${pendSlip + eg[0][1] + approvals.filter(a=>a.status==='open').length}</b><span class="small muted">สลิป ${pendSlip} · สิทธิ์ ${eg[0][1]} · แก้ไข ${approvals.filter(a=>a.status==='open').length}</span></div>
+    </div>
+    <div class="grid2">
+      <section class="panel"><div class="panel-h"><h2>ยอดบริจาครายเดือน</h2><span class="small muted">พ.ศ. 2569 · บาท</span></div>
+        <div class="chart" role="img" aria-label="ยอดบริจาครายเดือน มิถุนายนถึงพฤศจิกายน">${vals.map(v=>`<div class="col"><span class="num">${fmt(v)}</span><i style="height:${v/max*85}%"></i></div>`).join('')}</div>
+        <div class="chart-x" style="margin-top:6px">${months.map(m=>`<span>${m}</span>`).join('')}</div></section>
+      <section class="panel stack"><div><div class="panel-h" style="margin-bottom:8px"><h2>สถานะการจารึกชื่อ</h2></div>
+        <div class="split">${eg.filter(e=>e[1]).map(([k,n])=>`<i style="flex:${n};background:${egColor[k]}"></i>`).join('')}</div>
+        <div class="legend">${eg.map(([k,n])=>`<span><i style="background:${egColor[k]}"></i>${ENGRAVE[k][0]} ${n}</span>`).join('')}</div></div>
+        <div><div class="panel-h" style="margin-bottom:8px"><h2>การส่งมอบพระของขวัญ</h2><span class="num small">${given}/${statues.length}</span></div>
+        <div class="bar" style="height:12px"><i style="width:${statues.length?given/statues.length*100:0}%;background:var(--ok)"></i></div>
+        <div class="legend"><span><i style="background:var(--ok)"></i>ส่งมอบแล้ว ${given}</span><span><i style="background:var(--gold-track)"></i>ยังไม่ส่งมอบ ${statues.length-given}</span></div></div>
+        <button class="btn" data-act="export">ส่งออกรายงานสรุป (PDF / Excel)</button></section>
+    </div></div>`;
+}
+function adminApprovals(){
+  return `<div class="stack">${approvals.map(a=>{const x=donations.find(d=>d.id===a.donId), b=benOf(x.bid), d=donorOf(b.donorId);
+    const after = totalB(b.id) - x.amount + a.to, drops = a.status==='open' && calc(after).statues < statuesB(b.id).length;
+    return `<section class="panel stack" style="gap:12px">
+      <div class="panel-h" style="margin:0"><h2>ขอแก้ไขยอด ${x.no}</h2>${a.status==='open'?chip(['รออนุมัติ','c-warn']):a.status==='approved'?chip(['อนุมัติแล้ว','c-ok']):chip(['ไม่อนุมัติ','c-neutral'])}</div>
+      <dl class="kv small"><dt>ผู้บริจาค</dt><dd>${esc(d.name)}</dd><dt>ชื่อที่ร่วมบุญ</dt><dd>${esc(b.name)}</dd>
+        <dt>จำนวนเงิน</dt><dd class="num"><s>${fmt(a.from)}</s> → <b>${fmt(a.to)}</b> บาท</dd><dt>ผู้ขอ</dt><dd>${esc(a.by)}</dd><dt>เหตุผล</dt><dd>${esc(a.reason)}</dd></dl>
+      ${drops?`<div class="notice warn">รายการนี้อยู่ในองค์พระที่ยืนยันแล้ว หากอนุมัติ ยอดชื่อนี้จะเหลือ ${fmt(after)} บาท และองค์ที่ ${statuesB(b.id).length} จะเปลี่ยนเป็น “รอตรวจสอบยอด” (ระบบไม่ยกเลิกองค์พระเอง)</div>`:''}
+      ${a.status==='open'?`<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-act="reject" data-v="${a.id}">ไม่อนุมัติ</button><button class="btn primary" data-act="approve" data-v="${a.id}">อนุมัติการแก้ไข</button></div>`:''}
+    </section>`}).join('')}</div>`;
+}
+function adminAudit(){
+  return `<section class="panel"><div class="panel-h"><h2>ประวัติการบันทึกและแก้ไข</h2><span class="small muted">ลบหรือแก้ประวัตินี้ไม่ได้</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>เวลา</th><th>ผู้ทำรายการ</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody>
+    ${audit.map(a=>`<tr><td class="num small" style="white-space:nowrap">${esc(a.t)}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td><td class="small muted">${esc(a.detail)}</td></tr>`).join('')}
+    </tbody></table></div></section>`;
+}
+function adminUsers(){
+  return `<div class="grid2">
+    <section class="panel"><div class="panel-h"><h2>สิทธิ์ผู้ใช้งาน</h2></div>
+      <div class="tbl-wrap"><table><thead><tr><th>ชื่อ</th><th>สิทธิ์</th></tr></thead><tbody>
+      ${staffUsers.map((u,i)=>`<tr><td>${esc(u.name)}</td><td><select id="role-${i}" data-role-user="${i}" style="max-width:180px">${['เจ้าหน้าที่','ผู้บริหาร','ปิดการใช้งาน'].map(r=>`<option ${u.role===r?'selected':''}>${r}</option>`).join('')}</select></td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="small muted" style="margin:12px 0 0">ผู้บริจาคเห็นได้เฉพาะชื่อและยอดของตนเอง ยอดที่ผู้บริจาคแจ้งโอนจะนับเมื่อเจ้าหน้าที่ยืนยันสลิปแล้วเท่านั้น</p></section>
+    <section class="panel stack"><h2>สำรองข้อมูล</h2>
+      <dl class="kv small"><dt>สำรองล่าสุด</dt><dd id="bk-last">30 พ.ย. 2569 · 02:00 น. (อัตโนมัติ)</dd><dt>รอบสำรอง</dt><dd>ทุกวัน 02:00 น. เก็บย้อนหลัง 30 วัน</dd></dl>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="backup">สำรองข้อมูลตอนนี้</button><button class="btn" data-act="restore">กู้คืนข้อมูล</button></div></section></div>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderTop();
+  document.getElementById('app').innerHTML = S.role==='login' ? renderLogin() : S.role==='donor' ? renderDonor() : S.role==='staff' ? renderStaff() : renderAdmin();
+  if (S.role==='staff' && S.staffTab==='record') recordPreview();
+}
+function verifyDonation(x){
+  x.status = 'verified'; x.no = `DON-2569-${String(++receiptSeq).padStart(5,'0')}`;
+  log('สมศรี (เจ้าหน้าที่)', `ยืนยันยอด ${x.no}`, `${fmt(x.amount)} บาท · “${benOf(x.bid).name}”`);
+  return syncStatues(x.bid);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const v = a.dataset.v, act = a.dataset.act;
+  if (act==='close-overlay'){ if (e.target===a) closeModal(); return; }
+  const err = m => { const el = document.getElementById('w-err'); if (el) el.textContent = m; };
+  switch(act){
+    case 'role': setRole(v); break;
+    case 'logout': setRole('login'); break;
+    case 'forgot': S.loginStep='forgot'; render(); break;
+    case 'to-login': S.loginStep='login'; render(); break;
+    case 'send-otp': {
+      const p = document.getElementById('otp-phone').value;
+      if (!/^0\d{9}$/.test(p)) { document.getElementById('otp-err').textContent='กรอกเบอร์โทร 10 หลัก ขึ้นต้นด้วย 0'; break; }
+      document.getElementById('otp-err').textContent=''; document.getElementById('otp-code').placeholder='ตัวอย่าง OTP: 123456';
+      toast(`ส่ง OTP ไปที่ ${phoneFmt(p)} แล้ว (จำลอง)`); break; }
+    case 'staff-tab': S.staffTab=v; render(); break;
+    case 'admin-tab': S.adminTab=v; render(); break;
+    case 'cert': openModal(certHtml(v), true); break;
+    case 'close': closeModal(); break;
+    case 'pdf': toast('ระบบจริงจะสร้างไฟล์ PDF ขนาด A4 ให้ดาวน์โหลด'); break;
+    case 'export': toast('ระบบจริงจะส่งออกไฟล์ Excel / PDF'); break;
+    case 'template': toast('ระบบจริงจะดาวน์โหลดไฟล์แม่แบบนำเข้าข้อมูล.xlsx'); break;
+    case 'do-import': toast('นำเข้า 2 แถวแล้ว ติดป้าย “ข้อมูลเดิม” · ข้าม 1 แถวที่ไม่มีเบอร์โทร'); break;
+
+    /* donate wizard */
+    case 'donate': startDonate(v); break;
+    case 'w-amt': W.amount = +v; renderWizard(); break;
+    case 'w-back': W.step--; renderWizard(); break;
+    case 'w-next':
+      if (W.step===1){
+        if (W.bid==='new'){ const f = readBenFields('w'); W.newName=f.name; W.newRel=f.rel; W.newLate=f.late;
+          if (f.raw.length < 3) return err('กรอกชื่อ-นามสกุลที่จะจารึก');
+          if (bensOf(S.donorId).some(b=>b.name===f.name)) return err('มีชื่อนี้อยู่แล้ว เลือกจากรายการด้านบนแทน'); }
+        W.step = 2; renderWizard();
+      } else if (W.step===2){
+        if (!(W.amount >= 1)) return err('เลือกหรือระบุจำนวนเงินอย่างน้อย 1 บาท');
+        W.step = 3; renderWizard();
+      }
+      break;
+    case 'w-submit': {
+      W.date = document.getElementById('w-date').value;
+      if (!W.date || W.date > TODAY) return err('เลือกวันที่โอน (ไม่เกินวันนี้)');
+      if (!W.slip) return err('แนบสลิปการโอนก่อนส่ง เจ้าหน้าที่ใช้สลิปยืนยันยอด');
+      if (W.bid==='new') W.bid = addBen(S.donorId, {name:W.newName, rel:W.newRel, late:W.newLate}).id;
+      const x = {id:++donSeq, no:null, bid:W.bid, date:W.date, amount:W.amount, channel:W.channel, source:'donor', status:'pending', sent:'เมื่อสักครู่', slipURL:W.slipURL};
+      donations.push(x); log(donorOf(S.donorId).name + ' (ผู้บริจาค)', `แจ้งโอน ${fmt(x.amount)} บาท ให้ “${benOf(x.bid).name}”`, `${CHANNELS[x.channel]} · แนบสลิป`);
+      W.step = 4; render(); renderWizard(); break; }
+    case 'add-ben': openModal(`<h2>เพิ่มชื่อผู้รับบุญ</h2><p class="small muted" style="margin:4px 0 0">ยอดของแต่ละชื่อสะสมแยกกัน ครบ 10,000 บาทได้องค์พระ 1 องค์ จารึกชื่อนั้นที่ฐาน</p>
+      <form class="form" data-form="ben" style="margin-top:14px">${benFields('ab')}<div class="err" id="ab-err"></div>
+      <div class="mfoot" style="margin-top:0"><button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn primary">เพิ่มชื่อ</button></div></form>`); break;
+
+    case 'change-pass': openModal(`<h2>เปลี่ยนรหัสผ่าน</h2><form class="form" data-form="pass" style="margin-top:14px">
+        <label class="f">รหัสผ่านปัจจุบัน<input id="cp-old" type="password"></label><label class="f">รหัสผ่านใหม่<input id="cp-new" type="password" placeholder="อย่างน้อย 8 ตัวอักษร"></label>
+        <div class="err" id="cp-err"></div><div class="mfoot" style="margin-top:0"><button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn primary">บันทึก</button></div></form>`); break;
+    case 'complain': openModal(`<h2>แจ้งข้อมูลไม่ถูกต้อง</h2><p class="muted small" style="margin:4px 0 0">เจ้าหน้าที่จะได้รับข้อความทาง LINE Official Account และติดต่อกลับทางเบอร์โทรของท่าน</p>
+      <form class="form" data-form="complain" style="margin-top:14px"><label class="f">รายละเอียด<textarea id="cm-text" placeholder="เช่น รายการวันที่ 8 พ.ย. ยอดจริงคือ 3,000 บาท"></textarea></label>
+      <div class="err" id="cm-err"></div><div class="mfoot" style="margin-top:0"><button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn primary">ส่งถึงเจ้าหน้าที่</button></div></form>`); break;
+    case 'add-donor': openModal(`<h2>เพิ่มผู้บริจาค</h2><form class="form" data-form="donor" style="margin-top:14px">
+      <label class="f">ชื่อ-นามสกุลผู้บริจาค<input id="ad-name" type="text" placeholder="นาย/นาง/นางสาว ..."></label>
+      <label class="f">เบอร์โทรศัพท์ (ใช้เข้าสู่ระบบ)<input id="ad-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="08xxxxxxxx"></label>
+      <p class="small muted" style="margin:0">ระบบจะสร้างชื่อผู้รับบุญแรกเป็นชื่อผู้บริจาคเอง ผู้บริจาคเพิ่มชื่ออื่นได้ภายหลัง</p>
+      <div class="err" id="ad-err"></div><div class="mfoot" style="margin-top:0"><button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn primary">สร้างบัญชี</button></div></form>`); break;
+
+    /* staff */
+    case 'v-ok': { const x = donations.find(d=>d.id==v), made = verifyDonation(x); render();
+      toast(made.length ? `ยืนยัน ${x.no} แล้ว · “${benOf(x.bid).name}” สะสมครบองค์ที่ ${made.map(s=>s.no).join(', ')}` : `ยืนยัน ${x.no} แล้ว ผู้บริจาคดาวน์โหลดใบอนุโมทนาได้`); break; }
+    case 'v-reject': openModal(`<h2>สลิปไม่ถูกต้อง</h2><p class="small muted" style="margin:4px 0 0">ผู้บริจาคจะเห็นเหตุผลนี้ในประวัติ และได้รับข้อความแจ้ง</p>
+      <form class="form" data-form="vreject" data-v="${v}" style="margin-top:14px"><label class="f">เหตุผล<select id="vr-reason"><option>ยอดในสลิปไม่ตรงกับที่แจ้ง</option><option>สลิปไม่ชัด อ่านไม่ได้</option><option>ไม่พบยอดเข้าบัญชีวัด</option><option>สลิปซ้ำกับรายการเดิม</option></select></label>
+      <div class="mfoot" style="margin-top:0"><button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn primary">ยืนยันว่าไม่ผ่าน</button></div></form>`); break;
+    case 'st-confirm': case 'st-engraved': case 'st-gift': {
+      const s = statues.find(x=>x.id==v);
+      if (act==='st-confirm'){ s.engrave='engraving'; log('สมศรี (เจ้าหน้าที่)', `ยืนยันสิทธิ์ องค์ที่ ${s.no} “${s.inscription}”`, 'สถานะ → กำลังจารึก'); toast('ยืนยันสิทธิ์แล้ว ส่งเข้าคิวจารึกชื่อ'); }
+      if (act==='st-engraved'){ s.engrave='done'; log('สมศรี (เจ้าหน้าที่)', `จารึกชื่อแล้ว องค์ที่ ${s.no} “${s.inscription}”`); toast('บันทึกว่าจารึกชื่อแล้ว'); }
+      if (act==='st-gift'){ s.gift='given'; log('สมศรี (เจ้าหน้าที่)', `ส่งมอบพระของขวัญ องค์ที่ ${s.no} “${s.inscription}”`); toast('บันทึกการส่งมอบพระของขวัญแล้ว'); }
+      render(); break; }
+    case 'st-rename': { const s = statues.find(x=>x.id==v);
+      openModal(`<h2>แก้ชื่อจารึก องค์ที่ ${s.no}</h2><p class="muted small" style="margin:4px 0 0">การแก้ไขจะถูกบันทึกในประวัติ</p>
+        <form class="form" data-form="rename" data-v="${s.id}" style="margin-top:14px"><label class="f">ชื่อที่จารึก<input id="rn-name" type="text" value="${esc(s.inscription)}"></label>
+        ${s.engrave==='done'?'<div class="notice warn small">องค์นี้จารึกชื่อไปแล้ว ควรแก้เฉพาะกรณีจำเป็น</div>':''}
+        <div class="err" id="rn-err"></div><div class="mfoot" style="margin-top:0"><button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn primary">บันทึก</button></div></form>`); break; }
+    case 'resolve': complaints.find(c=>c.id==v).status='done'; render(); toast('ปิดเรื่องแล้ว'); break;
+
+    /* admin */
+    case 'approve': case 'reject': {
+      const ap = approvals.find(x=>x.id==v), x = donations.find(d=>d.id===ap.donId);
+      if (act==='approve'){ log('พระครูสุธรรม (ผู้บริหาร)', `อนุมัติแก้ไข ${x.no}`, `${fmt(ap.from)} → ${fmt(ap.to)} บาท`); x.amount = ap.to; ap.status='approved'; syncStatues(x.bid); toast('อนุมัติแล้ว ระบบคำนวณยอดสะสมใหม่'); }
+      else { ap.status='rejected'; log('พระครูสุธรรม (ผู้บริหาร)', `ไม่อนุมัติแก้ไข ${x.no}`); toast('ไม่อนุมัติคำขอแก้ไข'); }
+      render(); break; }
+    case 'backup': document.getElementById('bk-last').textContent = 'เมื่อสักครู่ (สำรองด้วยตนเอง)'; log('พระครูสุธรรม (ผู้บริหาร)','สำรองข้อมูลด้วยตนเอง'); toast('สำรองข้อมูลแล้ว'); break;
+    case 'restore': toast('ระบบจริงจะให้เลือกจุดสำรองและยืนยันก่อนกู้คืน'); break;
+  }
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target.dataset.form, val = id => document.getElementById(id).value.trim(), err = (id,m) => { document.getElementById(id).textContent = m; return false; };
+  if (f==='login'){
+    const p = val('lg-phone'), pw = val('lg-pass');
+    if (!/^0\d{9}$/.test(p)) return err('lg-err','กรอกเบอร์โทร 10 หลัก ขึ้นต้นด้วย 0');
+    const d = donors.find(x=>x.phone===p);
+    if (!d) return err('lg-err','ไม่พบเบอร์นี้ในระบบ กรุณาติดต่อเจ้าหน้าที่เพื่อลงทะเบียน');
+    if (pw !== p.slice(-4)) return err('lg-err','รหัสผ่านไม่ถูกต้อง (ต้นแบบ: ใช้เลข 4 หลักท้ายของเบอร์)');
+    S.donorId = d.id; setRole('donor');
+  }
+  if (f==='otp'){
+    if (!/^\d{6}$/.test(val('otp-code'))) return err('otp-err','กรอกรหัส OTP 6 หลักที่ได้รับทาง SMS');
+    if (val('otp-pass').length < 8) return err('otp-err','รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร');
+    S.loginStep='login'; render(); toast('ตั้งรหัสผ่านใหม่แล้ว');
+  }
+  if (f==='pass'){ if (val('cp-new').length < 8) return err('cp-err','รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร'); closeModal(); toast('เปลี่ยนรหัสผ่านแล้ว'); }
+  if (f==='ben'){
+    const b = readBenFields('ab');
+    if (b.raw.length < 3) return err('ab-err','กรอกชื่อ-นามสกุลที่จะจารึก');
+    if (bensOf(S.donorId).some(x=>x.name===b.name)) return err('ab-err','มีชื่อนี้อยู่แล้ว');
+    addBen(S.donorId, b); closeModal(); render(); toast(`เพิ่ม “${b.name}” แล้ว กด “ร่วมบุญให้ชื่อนี้” เพื่อเริ่มสะสม`);
+  }
+  if (f==='complain'){
+    const t = val('cm-text'); if (t.length < 5) return err('cm-err','อธิบายรายละเอียดอย่างน้อยหนึ่งประโยค');
+    complaints.unshift({id:Date.now(), donorId:S.donorId, date:TODAY, text:t, status:'open'}); closeModal(); toast('ส่งถึงเจ้าหน้าที่ทาง LINE OA แล้ว (จำลอง)');
+  }
+  if (f==='donor'){
+    const n = val('ad-name'), p = val('ad-phone');
+    if (n.length < 3) return err('ad-err','กรอกชื่อ-นามสกุลผู้บริจาค');
+    if (!/^0\d{9}$/.test(p)) return err('ad-err','กรอกเบอร์โทร 10 หลัก ขึ้นต้นด้วย 0');
+    if (donors.some(d=>d.phone===p)) return err('ad-err','เบอร์นี้มีในระบบแล้ว ค้นหาผู้บริจาคเดิมแทน');
+    const id = 'D' + String(donors.length+1).padStart(4,'0');
+    donors.push({id, name:n, phone:p}); addBen(id, {name:n, rel:'ตนเอง', late:false});
+    closeModal(); render(); toast(`สร้างบัญชี ${id} แล้ว รหัสผ่านเริ่มต้นคือ 4 หลักท้ายของเบอร์โทร`);
+  }
+  if (f==='vreject'){
+    const x = donations.find(d=>d.id==e.target.dataset.v); x.status='rejected'; x.reason = val('vr-reason');
+    log('สมศรี (เจ้าหน้าที่)', `สลิปไม่ผ่าน ${fmt(x.amount)} บาท “${benOf(x.bid).name}”`, x.reason); closeModal(); render(); toast('บันทึกว่าไม่ผ่าน และแจ้งผู้บริจาคแล้ว');
+  }
+  if (f==='rename'){
+    const s = statues.find(x=>x.id==e.target.dataset.v), n = val('rn-name');
+    if (n.length < 2) return err('rn-err','กรอกชื่อที่จะจารึก');
+    log('สมศรี (เจ้าหน้าที่)', `แก้ชื่อจารึก องค์ที่ ${s.no}`, `“${s.inscription}” → “${n}”`); s.inscription = n; closeModal(); render(); toast('แก้ชื่อจารึกแล้ว');
+  }
+  if (f==='donation'){
+    const bid = val('rc-ben'), amt = Math.floor(+val('rc-amount')), date = val('rc-date');
+    const ch = document.querySelector('input[name="rc-ch"]:checked').value, slip = document.getElementById('rc-slip').files.length;
+    if (!bid) return err('rc-err','ผู้บริจาคนี้ยังไม่มีชื่อผู้รับบุญ');
+    if (!(amt > 0)) return err('rc-err','กรอกจำนวนเงินมากกว่า 0 บาท');
+    if (!date) return err('rc-err','เลือกวันที่รับบริจาค');
+    if (!slip) return err('rc-err','แนบสลิปหรือหลักฐานการโอนก่อนบันทึก');
+    const dup = donations.find(x=>x.bid===bid && x.date===date && x.amount===amt && x.status!=='rejected');
+    if (dup && !e.target.dataset.dupOk){ e.target.dataset.dupOk = '1'; return err('rc-err',`มีรายการวันเดียวกันยอดเท่ากันแล้ว กดบันทึกอีกครั้งถ้าเป็นคนละรายการ`); }
+    const x = {id:++donSeq, no:null, bid, date, amount:amt, channel:ch, source:'staff', status:'pending'};
+    donations.push(x); const made = verifyDonation(x); render();
+    toast(made.length ? `บันทึก ${x.no} แล้ว · สะสมครบองค์ที่ ${made.map(s=>s.no).join(', ')}` : `บันทึก ${x.no} แล้ว`);
+  }
+});
+
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id==='dn-search'){ S.search = e.target.value; document.getElementById('dn-table').innerHTML = donorTable(); }
+  if (id==='rc-amount' || id==='rc-ben'){ recordPreview(); const f=document.querySelector('[data-form="donation"]'); if (f) delete f.dataset.dupOk; }
+  if (id==='w-amount' && W){ W.amount = Math.max(0, Math.floor(+e.target.value || 0)); document.querySelectorAll('.amounts button').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.v===W.amount)); wizardPreview(); }
+});
+document.addEventListener('change', e => {
+  const id = e.target.id;
+  if (id==='donor-pick'){ S.donorId = e.target.value; render(); }
+  if (id==='rc-donor'){ document.getElementById('rc-ben').innerHTML = benOptions(e.target.value); recordPreview(); }
+  if (e.target.name==='w-bid' && W){ W.bid = e.target.value; document.getElementById('w-new').hidden = W.bid!=='new'; }
+  if (e.target.name==='w-ch' && W){ W.channel = e.target.value; W.date = document.getElementById('w-date').value; renderWizard(); }
+  if (id==='w-slip' && W){ const file = e.target.files[0]; if (W.slipURL) URL.revokeObjectURL(W.slipURL);
+    W.slip = file || null; W.slipURL = file && file.type.startsWith('image/') ? URL.createObjectURL(file) : null; W.date = document.getElementById('w-date').value; renderWizard(); }
+  if (e.target.dataset.roleUser){ const u = staffUsers[+e.target.dataset.roleUser]; log('พระครูสุธรรม (ผู้บริหาร)', `เปลี่ยนสิทธิ์ ${u.name}`, `${u.role} → ${e.target.value}`); u.role = e.target.value; toast('เปลี่ยนสิทธิ์แล้ว'); }
+});
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+render();
+</script>
