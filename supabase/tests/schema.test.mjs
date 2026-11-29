@@ -12,10 +12,9 @@ await db.exec(`
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to anon, authenticated;
   grant usage on schema public to anon, authenticated;
-  alter default privileges in schema public grant all on tables to anon, authenticated;
-  alter default privileges in schema public grant all on sequences to anon, authenticated;
 `);
-for (const f of ['20261130000001_merit_schema.sql', '20261130000003_phone_as_email_login.sql'])
+// Like a new Supabase project: no default table grants, so 0004 must grant everything the app needs.
+for (const f of ['20261130000001_merit_schema.sql', '20261130000003_phone_as_email_login.sql', '20261130000004_api_grants.sql'])
   await db.exec(readFileSync(new URL('../migrations/' + f, import.meta.url), 'utf8'));
 
 const user = async (name, phone) =>
