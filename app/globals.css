@@ -198,5 +198,17 @@ textarea{min-height:90px;resize:vertical}
 .ptabs button[aria-selected="true"]{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:0 1px 3px rgba(42,33,24,.12)}
 .ptabs .badge{margin-left:2px}
 .slip{border:1px solid var(--line);transition:transform .15s}
-a.slip:hover{transform:scale(1.02)}
+button.slip{padding:0;cursor:zoom-in;font:inherit}
+button.slip:hover{transform:scale(1.02)}
 tbody tr:hover td{background:var(--sunk)}
+
+/* slip lightbox */
+.slipview{background:var(--surface);border-radius:14px;max-width:1040px;width:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);overflow:hidden;max-height:calc(100vh - 48px)}
+.slipview-media{background:#17120D;display:flex;align-items:center;justify-content:center;min-height:420px;overflow:auto;color:#C9BFAF}
+.slipview-media img{max-width:100%;max-height:calc(100vh - 48px);object-fit:contain;cursor:zoom-in;display:block}
+.slipview-media.zoom{align-items:flex-start;justify-content:flex-start}
+.slipview-media img.zoomed{max-width:none;max-height:none;cursor:zoom-out}
+.slipview-media iframe{width:100%;height:calc(100vh - 48px);border:0;background:#fff}
+.slipview-side{padding:20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.slipview-nav{display:flex;align-items:center;gap:8px}
+@media (max-width:760px){.slipview{grid-template-columns:minmax(0,1fr);max-height:none}.slipview-media{min-height:0;max-height:55vh}.slipview-media img{max-height:55vh}.slipview-media iframe{height:55vh}}

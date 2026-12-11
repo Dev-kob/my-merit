@@ -12,6 +12,7 @@ const thTime = t => new Date(t).toLocaleString('th-TH', { day: 'numeric', month:
 export function Verify({ D, act }) {
   const list = D.dons.filter(x => x.status === 'pending').sort((a, b) => a.id - b.id);
   const [urls, setUrls] = useState({});
+  const [open, setOpen] = useState(null);
   const key = list.map(x => x.id).join();
   useEffect(() => {
     const paths = list.map(x => x.slip_path).filter(Boolean);
@@ -19,33 +20,84 @@ export function Verify({ D, act }) {
       .then(({ data }) => setUrls(Object.fromEntries((data || []).map(u => [u.path, u.signedUrl]))));
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const verify = x => act(sb.from('donations').update({ status: 'verified' }).eq('id', x.id), 'ยืนยันยอดแล้ว ออกเลขใบอนุโมทนาแล้ว');
+  const reject = x => {
+    const r = window.prompt('เหตุผลที่สลิปไม่ถูกต้อง (ผู้บริจาคจะเห็นข้อความนี้)');
+    if (r?.trim()) act(sb.from('donations').update({ status: 'rejected', reject_reason: r.trim() }).eq('id', x.id), 'บันทึกว่าสลิปไม่ถูกต้องแล้ว');
+  };
+
   if (!list.length) return <section className="panel"><p className="muted" style={{ margin: 0 }}>ไม่มีสลิปรอตรวจ ทุกรายการที่ผู้บริจาคแจ้งโอนจะมาอยู่ที่นี่</p></section>;
-  return <div className="stack">{list.map(x => {
-    const b = D.benById[x.beneficiary_id], d = donorOfBen(D, x.beneficiary_id), t = Number(b.total_verified), amt = Number(x.amount);
-    const done = calc(t + amt).statues > calc(t).statues, url = urls[x.slip_path];
-    const reject = () => { const r = window.prompt('เหตุผลที่สลิปไม่ถูกต้อง (ผู้บริจาคจะเห็นข้อความนี้)'); if (r?.trim()) act(sb.from('donations').update({ status: 'rejected', reject_reason: r.trim() }).eq('id', x.id), 'บันทึกว่าสลิปไม่ถูกต้องแล้ว'); };
-    return (
+  // A decided slip drops out of the list, so the same index then shows the next one.
+  const i = open === null ? null : Math.min(open, list.length - 1);
+  return <div className="stack">
+    {list.map((x, n) => (
       <section key={x.id} className="panel slipcard">
-        <a className="slip" href={url} target="_blank" rel="noreferrer">
-          {!url ? 'กำลังโหลดสลิป…' : x.slip_path.endsWith('.pdf') ? 'เปิดสลิป (PDF)' : <img src={url} alt="สลิปการโอน" />}
-        </a>
-        <div className="stack" style={{ gap: 12 }}>
-          <div className="panel-h" style={{ margin: 0 }}><h2 className="num">{fmt(amt)} บาท</h2><Chip v={DSTAT.pending} /></div>
-          <dl className="kv small">
-            <dt>ผู้บริจาค</dt><dd>{d.full_name} · <span className="num">{phoneFmt(d.phone)}</span></dd>
-            <dt>ให้ชื่อ</dt><dd><b>{b.name}</b></dd>
-            <dt>ช่องทาง</dt><dd>{CHANNELS[x.channel]} · โอนวันที่ {thDate(x.transfer_date)}</dd>
-            <dt>ส่งเมื่อ</dt><dd>{thTime(x.created_at)}</dd>
-          </dl>
-          <div className="small">ยอดชื่อนี้ <span className="num">{fmt(t)} → <b>{fmt(t + amt)}</b></span> บาท {done && <Chip v={[`ยืนยันแล้วจะครบองค์ที่ ${calc(t + amt).statues}`, 'c-ok']} />}</div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-            <button className="btn danger" onClick={reject}>สลิปไม่ถูกต้อง</button>
-            <button className="btn primary" onClick={() => act(sb.from('donations').update({ status: 'verified' }).eq('id', x.id), 'ยืนยันยอดแล้ว ออกเลขใบอนุโมทนาแล้ว')}>ยืนยันยอด</button>
-          </div>
-        </div>
+        <button className="slip" onClick={() => setOpen(n)} aria-label="ดูสลิปขนาดใหญ่">
+          <SlipMedia x={x} url={urls[x.slip_path]} thumb />
+        </button>
+        <div className="stack" style={{ gap: 12 }}><SlipDetails D={D} x={x} verify={verify} reject={reject} /></div>
       </section>
-    );
-  })}</div>;
+    ))}
+    {i !== null && <SlipViewer D={D} list={list} i={i} urls={urls} onIndex={setOpen} onClose={() => setOpen(null)} verify={verify} reject={reject} />}
+  </div>;
+}
+
+function SlipMedia({ x, url, thumb, zoom, onZoom }) {
+  if (!url) return <span>กำลังโหลดสลิป…</span>;
+  if (x.slip_path.endsWith('.pdf')) return thumb ? <span>สลิป PDF<br />กดเพื่อเปิด</span> : <iframe src={url} title="สลิปการโอน (PDF)" />;
+  return <img src={url} alt="สลิปการโอน" className={zoom ? 'zoomed' : ''} onClick={onZoom} />;
+}
+
+function SlipDetails({ D, x, verify, reject }) {
+  const b = D.benById[x.beneficiary_id], d = donorOfBen(D, x.beneficiary_id), t = Number(b.total_verified), amt = Number(x.amount);
+  const done = calc(t + amt).statues > calc(t).statues;
+  return <>
+    <div className="panel-h" style={{ margin: 0 }}><h2 className="num">{fmt(amt)} บาท</h2><Chip v={DSTAT.pending} /></div>
+    <dl className="kv small">
+      <dt>ผู้บริจาค</dt><dd>{d.full_name} · <span className="num">{phoneFmt(d.phone)}</span></dd>
+      <dt>ให้ชื่อ</dt><dd><b>{b.name}</b></dd>
+      <dt>ช่องทาง</dt><dd>{CHANNELS[x.channel]} · โอนวันที่ {thDate(x.transfer_date)}</dd>
+      <dt>ส่งเมื่อ</dt><dd>{thTime(x.created_at)}</dd>
+    </dl>
+    <div className="small">ยอดชื่อนี้ <span className="num">{fmt(t)} → <b>{fmt(t + amt)}</b></span> บาท {done && <Chip v={[`ยืนยันแล้วจะครบองค์ที่ ${calc(t + amt).statues}`, 'c-ok']} />}</div>
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+      <button className="btn danger" onClick={() => reject(x)}>สลิปไม่ถูกต้อง</button>
+      <button className="btn primary" onClick={() => verify(x)}>ยืนยันยอด</button>
+    </div>
+  </>;
+}
+
+// Full-size slip over the page (no new tab): check and decide in one place, then move on with ‹ ›.
+function SlipViewer({ D, list, i, urls, onIndex, onClose, verify, reject }) {
+  const x = list[i];
+  const [zoom, setZoom] = useState(false);
+  useEffect(() => setZoom(false), [x.id]);
+  useEffect(() => {
+    const key = e => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight' && i < list.length - 1) onIndex(i + 1);
+      if (e.key === 'ArrowLeft' && i > 0) onIndex(i - 1);
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [i, list.length, onClose, onIndex]);
+  return (
+    <div className="overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="slipview" role="dialog" aria-modal="true" aria-label="ตรวจสลิป">
+        <div className={`slipview-media${zoom ? ' zoom' : ''}`}><SlipMedia x={x} url={urls[x.slip_path]} zoom={zoom} onZoom={() => setZoom(!zoom)} /></div>
+        <div className="slipview-side">
+          <div className="slipview-nav">
+            <button className="btn small" onClick={() => onIndex(i - 1)} disabled={i === 0} aria-label="สลิปก่อนหน้า">‹</button>
+            <span className="small muted num">สลิป {i + 1} / {list.length}</span>
+            <button className="btn small" onClick={() => onIndex(i + 1)} disabled={i === list.length - 1} aria-label="สลิปถัดไป">›</button>
+            <button className="btn small ghost" style={{ marginLeft: 'auto' }} onClick={onClose} aria-label="ปิด">✕</button>
+          </div>
+          <SlipDetails D={D} x={x} verify={verify} reject={reject} />
+          <p className="small muted" style={{ margin: 0 }}>กดที่รูปเพื่อซูม · ปุ่มลูกศรซ้าย/ขวาเพื่อเลื่อน · Esc เพื่อปิด</p>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /* ---------- บันทึกการบริจาค: money received at the temple, recorded as verified straight away ---------- */
